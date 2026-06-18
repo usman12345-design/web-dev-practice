@@ -1,12 +1,12 @@
 <?php
 require_once __DIR__ . '/../vendor/autoload.php';
+DEFINE('VIEW_PATH', __DIR__ . '/../Views');
+$Routers = new App\router();
 
-$Router = new App\router();
+$Routers
+    ->get('/', [App\Controllers\HomeController::class, 'index'])
+    ->get('/invoice', [App\Controllers\InvoiceController::class, 'index'])
+    ->get('/invoice/create', [App\Controllers\InvoiceController::class, 'create'])
+    ->post('/invoice/create', [App\Controllers\InvoiceController::class, 'store']);
 
-$Router->get('/', [App\Classes\Home::class, 'index']);
-$Router->get('/invoice', [App\Classes\Invoice::class, 'index']);
-$Router->get('/invoice/create', [App\Classes\Invoice::class, 'create']);
-
-$Router->post('/invoice/create', [App\Classes\Invoice::class, 'store']);
-
-echo $Router->resolve($_SERVER['REQUEST_URI'], strtolower($_SERVER['REQUEST_METHOD']));
+echo $Routers->resolve($_SERVER['REQUEST_URI'], strtolower($_SERVER['REQUEST_METHOD']));

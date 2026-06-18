@@ -36,7 +36,8 @@ class router
             throw new \Exception('404 Not Found');
         }
         if (is_callable($action)) {
-            return call_user_func($action);
+            echo call_user_func($action);
+            return;
         }
         if (is_array($action)) {
             [$class, $method] = $action;
@@ -45,7 +46,8 @@ class router
                 $classInstance = new $class();
 
                 if (method_exists($classInstance, $method)) {
-                    return call_user_func([$classInstance, $method]);
+                    echo call_user_func([$classInstance, $method]);
+                    return;
                 }
             }
 
