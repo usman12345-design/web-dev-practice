@@ -6,13 +6,13 @@ class InvoiceController
 {
     public function index()
     {
-        return View::make('Invoice/index')->render();
+        return View::make('Invoice/index')->render(true);
         ;
     }
 
     public function create()
     {
-        return View::make('Invoice/create')->render();
+        return View::make('Invoice/create')->render(true);
         ;
     }
 

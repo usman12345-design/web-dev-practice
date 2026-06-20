@@ -18,6 +18,7 @@
             <a href="/">Home</a>
             <a href="/invoice">Invoices</a>
             <a href="/invoice/create">Create Invoice</a>
+            <a href="/upload">Upload File</a>
         </nav>
     </header>
 
