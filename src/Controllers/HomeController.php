@@ -5,36 +5,56 @@ class HomeController
 {
     public function index(): View
     {
+        try {
+            $db_name = "mysql:host=" . $_ENV['DB_HOST'] . ";dbname=" . $_ENV['DB_DATABASE'];
+            $db = new \PDO($db_name, $_ENV['DB_USER'], $_ENV['DB_PASS'], [
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC
+            ]);
+        } catch (\PDOException $e) {
+            throw new \PDOException($e->getMessage(), $e->getCode());
+        }
+        $name = "ua1";
+        $email = "ua@gmail.com";
+        $amount = 2500;
+        try {
+            $db->beginTransaction();
+            $newUser = $db->prepare("INSERT INTO users (full_name, email, is_active, created_at)
+             VALUES (:name, :email, 1, NOW())");
+
+            $newInvoice = $db->prepare("INSERT INTO invoices ( amount,user_id)
+             VALUES (:amount, :user_id)");
+
+            $newUser->execute([
+                'name' => $name,
+                'email' => $email
+            ]);
+
+            $id = (int) $db->lastInsertId();
+            $newInvoice->execute([
+                'amount' => $amount,
+                'user_id' => $id
+            ]);
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+        }
+
+        $newInvoice = $db->prepare("SELECT invoices.id AS invoice_id, amount, users.user_id, full_name 
+            FROM invoices INNER JOIN users ON invoices.user_id = users.user_id
+            WHERE email = :email");
+
+        $newInvoice->execute([
+            'email' => $email
+        ]);
+
+        $invoiceData = $newInvoice->fetch();
+        var_dump($invoiceData);
         return View::make('index', ['title' => 'Home Page']);
         //automaticaly triger render method by __toString() by adding 
         // echo before return in resolve method in router.php
     }
 
-    public function download()
-    {
-        $filename = 'Screenshot 2026-06-18 093801.png'; // Replace with your actual file name
-        header('Content-Type: application/pdf');
-        header('Content-Disposition: attachment; filename="' . basename($filename) . '"');
-        readfile(STORAGE_PATH . $filename);
-        exit;
-    }
 
-    public function upload()
-    {
-        return View::make('upload')->render(true);
-    }
-
-    public function handleUpload()
-    {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
-            $uploadFile = STORAGE_PATH . basename($_FILES['file']['name']);
-
-            if (move_uploaded_file($_FILES['file']['tmp_name'], $uploadFile)) {
-                return 'File uploaded successfully: ' . htmlspecialchars(basename($_FILES['file']['name']));
-            } else {
-                return 'File upload failed.';
-            }
-        }
-        return "No file uploaded.";
-    }
 }
