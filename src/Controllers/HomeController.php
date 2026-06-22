@@ -1,57 +1,33 @@
 <?php
 namespace App\Controllers;
 use App\View;
+use App\myApp;
+use App\Modals\User;
+use App\Modals\Invoice;
+use App\Modals\signUp;
 class HomeController
 {
     public function index(): View
     {
-        try {
-            $db_name = "mysql:host=" . $_ENV['DB_HOST'] . ";dbname=" . $_ENV['DB_DATABASE'];
-            $db = new \PDO($db_name, $_ENV['DB_USER'], $_ENV['DB_PASS'], [
-                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC
-            ]);
-        } catch (\PDOException $e) {
-            throw new \PDOException($e->getMessage(), $e->getCode());
-        }
-        $name = "ua1";
-        $email = "ua@gmail.com";
-        $amount = 2500;
-        try {
-            $db->beginTransaction();
-            $newUser = $db->prepare("INSERT INTO users (full_name, email, is_active, created_at)
-             VALUES (:name, :email, 1, NOW())");
+        $name = "lu";
+        $email = "kuu@gmail.com";
+        $amount = 400;
 
-            $newInvoice = $db->prepare("INSERT INTO invoices ( amount,user_id)
-             VALUES (:amount, :user_id)");
+        $userModel = new User();
+        $invoiceModel = new Invoice();
 
-            $newUser->execute([
-                'name' => $name,
-                'email' => $email
-            ]);
+        $Invoice_id = (new signUp($userModel, $invoiceModel))->registor(
+            [
+                'email' => $email,
+                'name' => $name
+            ],
+            ['amount' => $amount]
+        );
 
-            $id = (int) $db->lastInsertId();
-            $newInvoice->execute([
-                'amount' => $amount,
-                'user_id' => $id
-            ]);
-            $db->commit();
-        } catch (\Throwable $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-        }
-
-        $newInvoice = $db->prepare("SELECT invoices.id AS invoice_id, amount, users.user_id, full_name 
-            FROM invoices INNER JOIN users ON invoices.user_id = users.user_id
-            WHERE email = :email");
-
-        $newInvoice->execute([
-            'email' => $email
+        return View::make('index', [
+            'title' => 'Home Page',
+            'invoice' => $invoiceModel->find($Invoice_id)
         ]);
-
-        $invoiceData = $newInvoice->fetch();
-        var_dump($invoiceData);
-        return View::make('index', ['title' => 'Home Page']);
         //automaticaly triger render method by __toString() by adding 
         // echo before return in resolve method in router.php
     }
