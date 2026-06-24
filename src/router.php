@@ -36,8 +36,7 @@ class router
             throw new \App\Exceptions\RouteNotFoundException();
         }
         if (is_callable($action)) {
-            echo call_user_func($action);
-            return;
+            return call_user_func($action);
         }
         if (is_array($action)) {
             [$class, $method] = $action;
