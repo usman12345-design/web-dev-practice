@@ -4,7 +4,9 @@ namespace App;
 class router
 {
     private array $routes = [];
-
+    public function __construct(protected Container $container)
+    {
+    }
     public function registor(string $requestMethod, string $route, callable|array $action): self
     {
         $this->routes[$requestMethod][$route] = $action;
@@ -42,7 +44,7 @@ class router
             [$class, $method] = $action;
 
             if (class_exists($class)) {
-                $classInstance = new $class();
+                $classInstance = $this->container->get($class);
 
                 if (method_exists($classInstance, $method)) {
                     echo call_user_func([$classInstance, $method]);

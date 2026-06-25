@@ -5,7 +5,6 @@ class View
 {
     public function __construct(protected string $view, protected array $params = [])
     {
-
     }
 
     public static function make(string $view, array $params = []): self

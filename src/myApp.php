@@ -4,9 +4,30 @@ use App\database;
 class myApp
 {
     private static database $db;
-    public function __construct(protected router $Routers, protected array $method, protected Config $config)
+    // public static Container $Container;
+    public function __construct(protected Container $container, protected router $Routers, protected array $method, protected Config $config)
     {
         static::$db = new database($config->db);
+        $this->container->set(
+            Service\PaymentGatewayServiceInterface::class,
+            Service\PaymentGatewayService::class
+            //fn(Container $c) => $c->get(Service\PaymentGatewayService::class)
+        );
+
+
+        /*  static::$Container = new Container;
+          static::$Container->set(Service\InvoiceService::class, function (Container $c) {
+              return new Service\InvoiceService(
+                  $c->get(Service\SalesTaxService::class),
+                  $c->get(Service\PaymentGatewayService::class),
+                  $c->get(Service\EmailService::class)
+              );
+          });
+
+          static::$Container->set(Service\SalesTaxService::class, fn() => new Service\SalesTaxService());
+          static::$Container->set(Service\PaymentGatewayService::class, fn() => new Service\PaymentGatewayService());
+          static::$Container->set(Service\EmailService::class, fn() => new Service\EmailService());*/
+
     }
 
     public static function DB()

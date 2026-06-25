@@ -7,7 +7,8 @@ $dotenv->load();
 
 DEFINE('VIEW_PATH', __DIR__ . '/../Views');
 DEFINE('STORAGE_PATH', __DIR__ . '/../storage/');
-$Routers = new App\router();
+$container = new App\Container;
+$Routers = new App\router($container);
 
 $Routers
     ->get('/', [App\Controllers\HomeController::class, 'index'])
@@ -19,6 +20,7 @@ $Routers
     ->post('/invoice/create', [App\Controllers\InvoiceController::class, 'store']);
 
 (new App\myApp(
+    $container,
     $Routers,
     ['uri' => $_SERVER['REQUEST_URI'], 'req' => $_SERVER['REQUEST_METHOD']],
     new App\Config($_ENV)

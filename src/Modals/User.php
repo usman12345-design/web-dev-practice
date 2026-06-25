@@ -1,7 +1,7 @@
 <?php
 namespace App\Modals;
 use App\Modal;
-class user extends Modal
+class User extends Modal
 {
     public function create($name, $email)
     {
